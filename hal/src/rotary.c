@@ -22,7 +22,7 @@ detects clockwise and counter-clockwise rotation and button presses.
 // gpio chip and line numbers used for encoder channels A and B
 #define GPIO_CHIP "/dev/gpiochip2"
 #define GPIO_A 7
-#define GPIO_B 8
+#define GPIO_B 10
 
 // bit shifts used to combine the encoder channel readings
 #define CHANNEL_A_SHIFT 1

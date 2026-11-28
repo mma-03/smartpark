@@ -3,12 +3,12 @@ ENSC 351 - Design Project - SmartPark
 Author: Anushka Kulasekara
 Application module: Local controls
 
-reads the joystick and rotary encoder to request gate actions,
+reads the joystick and rotary encoder to control the gate,
 select parking spaces, and manage local administrator controls.
-for now, all actions are printed for testing only.
 */
 
 #include "local_controls.h"
+#include "gate.h"
 #include "hal/joystick.h"
 #include "hal/rotary.h"
 #include <stdio.h>
@@ -29,19 +29,23 @@ for now, all actions are printed for testing only.
 // local state used until the shared garage state is integrated
 static int selectedSpace = 0;
 static int blockedSpaces[NUM_PARKING_SPACES] = {0};
-static int manualMode = 0;
 static int joystickCount = 0;
 static JoystickDirection previousJoystick = JOYSTICK_NONE;
 
-void LocalControls_init(void){
+int LocalControls_init(void){
 
-    // initialize the hardware modules
+    // initialize the gate controller and servo HAL
+    if (Gate_init() < 0){
+        printf("gate initialization failed\n");
+        return -1;
+    }
+
+    // initialize the local input devices
     Joystick_init();
     Rotary_init(ROTARY_BUTTON_LINE);
 
     // initialize the local garage settings
     selectedSpace = 0;
-    manualMode = 0;
     joystickCount = 0;
     previousJoystick = Joystick_getDirection();
 
@@ -52,9 +56,11 @@ void LocalControls_init(void){
     printf("SmartPark Local Controls Test\n");
     printf("automatic mode enabled\n");
     printf("selected parking space: 1\n");
+
+    return 0;
 }
 
-void LocalControls_update(void){
+void LocalControls_update(bool gateAreaClear){
 
     // check rotary rotation on every update to avoid missing steps
     int rotation = Rotary_getDirection();
@@ -103,24 +109,53 @@ void LocalControls_update(void){
     previousJoystick = direction;
 
     if (direction == JOYSTICK_RIGHT){
-        manualMode = 1;
-        printf("joystick RIGHT: manual mode enabled\n");
+
+        // switch the gate controller to manual mode
+        if (Gate_setMode(GATE_MODE_MANUAL) == 0){
+            printf("joystick RIGHT: manual mode enabled\n");
+        }
+        else{
+            printf("joystick RIGHT: mode change failed\n");
+        }
     }
     else if (direction == JOYSTICK_LEFT){
-        manualMode = 0;
-        printf("joystick LEFT: automatic mode enabled\n");
+
+        // return gate control to automatic mode
+        if (Gate_setMode(GATE_MODE_AUTO) == 0){
+            printf("joystick LEFT: automatic mode enabled\n");
+        }
+        else{
+            printf("joystick LEFT: mode change failed\n");
+        }
     }
     else if (direction == JOYSTICK_UP){
-        if (manualMode){
-            printf("joystick UP: gate open requested\n");
+
+        // only allow manual gate operation in manual mode
+        if (Gate_getMode() == GATE_MODE_MANUAL){
+
+            if (Gate_requestOpen() == 0){
+                printf("joystick UP: gate opening\n");
+            }
+            else{
+                printf("joystick UP: gate open request failed\n");
+            }
         }
         else{
             printf("joystick UP: ignored in automatic mode\n");
         }
     }
     else if (direction == JOYSTICK_DOWN){
-        if (manualMode){
-            printf("joystick DOWN: gate close requested\n");
+
+        // only close the gate if manual mode is enabled
+        // and the gate area is confirmed clear
+        if (Gate_getMode() == GATE_MODE_MANUAL){
+
+            if (Gate_requestClose(gateAreaClear) == 0){
+                printf("joystick DOWN: gate closing\n");
+            }
+            else{
+                printf("joystick DOWN: gate close request rejected\n");
+            }
         }
         else{
             printf("joystick DOWN: ignored in automatic mode\n");
@@ -129,6 +164,9 @@ void LocalControls_update(void){
 }
 
 void LocalControls_cleanup(void){
+
+    // release the gate controller and servo resources
+    Gate_cleanup();
 
     // release the rotary encoder and joystick resources
     Rotary_cleanup();

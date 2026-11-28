@@ -49,12 +49,17 @@ The servo will use a 5 V power supply while sharing a common ground with the Bea
 
 ### PWM Configuration
 
-| **Parameter** | **Initial Value** |
+| **Parameter** | **Value** |
 | --- | --- |
 | PWM frequency | 50 Hz |
 | PWM period | 20000000 ns |
 | Closed position (0 degrees) | 1000000 ns |
-| Open position (90 degrees) | 1500000 ns |
+| Open position (approximately 90 degrees) | 2000000 ns |
+
+The servo motor will be powered using an external 5 V USB power supply through a USB-A screw terminal adapter. The servo, external power supply, and BeagleY-AI will share a common ground.
+
+An external power supply is used to prevent the servo's current draw from affecting the BeagleY-AI.
+
 
 Hardware PWM will be accessed through `/dev/hat/pwm/GPIO12/`.
 
