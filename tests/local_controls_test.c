@@ -1,8 +1,10 @@
+
 /*
 ENSC 351 - Design Project - SmartPark
 Author: Anushka Kulasekara
 
-tests both local control inputs without operating the garage hardware.
+tests the joystick, rotary encoder and servo gate
+through the local controls application module.
 */
 
 #define _POSIX_C_SOURCE 200809L
@@ -24,20 +26,29 @@ static void stopProgram(int signalNumber){
 }
 
 int main(void){
+
     signal(SIGINT, stopProgram);
 
-    // initialize both local input devices
-    LocalControls_init();
+    // initialize the local controls and gate controller
+    if (LocalControls_init() < 0){
+        printf("local controls initialization failed\n");
+        return 1;
+    }
+
     printf("press Ctrl+C to exit\n");
 
     struct timespec delay = {0, POLL_DELAY_NS};
 
     while (running){
-        LocalControls_update();
+
+        // simulate a clear gate area for standalone testing
+        LocalControls_update(true);
+
         nanosleep(&delay, NULL);
     }
 
-    // release gpio and spi resources
+    // release gpio, spi and pwm resources
     LocalControls_cleanup();
+
     return 0;
 }

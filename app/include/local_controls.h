@@ -1,3 +1,4 @@
+
 /*
 ENSC 351 - Design Project - SmartPark
 Author: Anushka Kulasekara
@@ -10,13 +11,15 @@ local parking garage administration.
 #ifndef LOCAL_CONTROLS_H
 #define LOCAL_CONTROLS_H
 
-// initialize the joystick, rotary encoder and local controls
-void LocalControls_init(void);
+#include <stdbool.h>
+
+// initialize the joystick, rotary encoder and gate controller
+int LocalControls_init(void);
 
 // read inputs and process local control actions
-void LocalControls_update(void);
+void LocalControls_update(bool gateAreaClear);
 
-// release joystick and rotary encoder resources
+// release joystick, rotary encoder and gate resources
 void LocalControls_cleanup(void);
 
 #endif
