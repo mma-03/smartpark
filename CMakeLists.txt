@@ -32,6 +32,10 @@ target_link_libraries(joystick_test PRIVATE hal)
 add_executable(servo_test tests/servo_test.c)
 target_link_libraries(servo_test PRIVATE hal)
 
+# build gate audio test program
+add_executable(gate_audio_test tests/gate_audio_test.c)
+target_link_libraries(gate_audio_test PRIVATE hal)
+
 # build gate control test program
 add_executable(gate_test tests/gate_test.c app/src/gate.c)
 target_include_directories(gate_test PRIVATE app/include)

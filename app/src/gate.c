@@ -5,13 +5,15 @@ Application module: Gate control
 
 manages automatic and manual gate operating modes.
 uses vehicle detection and parking availability to control
-the entrance gate through the servo HAL.
+the entrance gate through the servo HAL and plays audio
+announcements when the gate opens or closes.
 */
 
 #define _POSIX_C_SOURCE 200809L
 
 #include "gate.h"
 #include "hal/servo.h"
+#include "hal/gate_audio.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <time.h>
@@ -79,6 +81,9 @@ static int commandGate(GateState target){
     commandTimeMs = now;
     clearSinceMs = -1;
 
+    // play the corresponding gate announcement
+    GateAudio_play(target == GATE_STATE_OPEN);
+
     return 0;
 }
 
@@ -104,6 +109,11 @@ int Gate_init(void){
     clearSinceMs = -1;
 
     gateInitialized = true;
+
+    // initialize audio without preventing gate operation
+    if (GateAudio_init() < 0){
+        fprintf(stderr, "gate audio unavailable\n");
+    }
 
     return 0;
 }
@@ -246,6 +256,9 @@ void Gate_cleanup(void){
     if (gateInitialized){
         Servo_cleanup();
     }
+
+    // stop the audio playback thread
+    GateAudio_cleanup();
 
     // reset the gate controller status
     gateInitialized = false;
