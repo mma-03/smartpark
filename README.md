@@ -34,5 +34,5 @@ ENSC 351 (Fall 2026) term project on the BeagleY-AI. A tabletop parking garage t
 ## Running
 1. Build output is copied to `~/ensc351/public/myApps/smartpark`.
 2. Copy `config/spots.txt` next to the executable.
-3. Check the camera device with `v4l2-ctl --list-devices` (look for "C270).
+3. Check the camera device with `v4l2-ctl --list-devices` (look for "C270").
 4. Start with the parking lot empty (the camera calibrates on startup).
