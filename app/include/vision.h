@@ -7,6 +7,14 @@
 // vision reports occupied/empty. Deciding "parking lot is full" is up to integration
 // combine spots with the blocked spots from local controls = full
 
+// Setup (on whichever board runs SmartPark):
+// 1. Camera device: run `v4l2-ctl --list-devices` use the /dev/video# listed under "C270"
+// 2. Spot file: copy config/spots.txt next to the smartpark executable.
+//    Format: one spot per line, "x y width height" in pixels (176x144 image)
+// 3. Measuring spots: save a snapshot (vision_save_snapshot), open it in GIMP, read each spot's top-left corner + size.
+//    Remeasure if camera the camera moves.
+// 4. Start the program with the lot EMPTY: first frame becomes the empty lot reference
+
 #ifndef VISION_H
 #define VISION_H
 

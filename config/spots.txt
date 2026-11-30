@@ -1,0 +1,4 @@
+# x y width height  (PLACEHOLDER: re-measure on the real lot)
+# measured from paper_view.png
+57 55 21 52
+112 59 24 50
