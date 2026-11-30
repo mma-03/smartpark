@@ -10,6 +10,8 @@
 | Entrance IR | GPIO17 | 11 | gpiochip2 | 8 |
 | Exit IR | GPIO27 | 13 | gpiochip1 | 33 |
 | Servo PWM | GPIO12 | 32 | PWM | N/A |
+| Buzzer | GPIO22 | 15 | gpiochip1 | 41 |
+
 
 ## MCP3208 ADC
 
