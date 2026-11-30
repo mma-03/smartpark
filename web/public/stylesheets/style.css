@@ -1,0 +1,154 @@
+
+/*
+ * ENSC 351 SmartPark Webpage
+ * Based on the Assignment 3 webpage style.
+ */
+
+body {
+    margin: 0;
+    padding: 12px;
+    font-family: "Times New Roman", serif;
+    background-color: white;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+h3 {
+    margin-bottom: 6px;
+}
+
+p {
+    margin: 8px 0;
+}
+
+/* Main layout */
+#content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* Individual webpage sections */
+#status-box,
+#parkingdiv,
+#controldiv,
+#durationdiv,
+#eventsdiv {
+    border: thin black solid;
+    padding: 12px;
+}
+
+/* Capacity and parking map use the full width */
+#status-box,
+#parkingdiv {
+    grid-column: 1 / 3;
+}
+
+#status-box {
+    background-color: #f3f3f3;
+}
+
+/* All six spaces appear in one row */
+#parkingLot {
+    background-color: #444444;
+    padding: 12px;
+    margin-top: 12px;
+    overflow-x: auto;
+}
+
+.parkingRow {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Individual parking spaces */
+.parkingSpace {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px 5px;
+    border: 2px solid #999999;
+    cursor: pointer;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.parkingSpace span {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+/* Highlight selected space */
+.parkingSpace.selected {
+    outline: 3px solid #4285f4;
+    outline-offset: -4px;
+}
+
+/* Parking availability colours */
+.parkingSpace.available {
+    background-color: lightgreen;
+}
+
+.parkingSpace.occupied {
+    background-color: lightcoral;
+}
+
+.parkingSpace.unavailable {
+    background-color: lightgray;
+}
+
+.parkingSpace.unknown {
+    background-color: #fff2cc;
+}
+
+/* Regular  buttons */
+input[type="button"] {
+    padding: 6px 12px;
+    margin: 2px;
+    cursor: pointer;
+}
+
+/* Events section */
+#eventsdiv {
+    grid-column: 1 / 3;
+    min-height: 90px;
+}
+
+/* Error messages */
+#error-box {
+    grid-column: 1 / 3;
+    border: thin black solid;
+    background-color: red;
+    padding: 10px;
+    display: none;
+}
+
+/* Smaller browser windows */
+@media (max-width: 700px) {
+    #content {
+        grid-template-columns: 1fr;
+    }
+
+    #status-box,
+    #parkingdiv,
+    #eventsdiv,
+    #error-box {
+        grid-column: 1;
+    }
+}

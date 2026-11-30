@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <title>SmartPark</title>
+    <meta charset="UTF-8">
+    <link rel='stylesheet' href='stylesheets/style.css'>
+</head>
+
+<body>
+<form>
+    <h1>SmartPark</h1>
+    <div>ENSC 351 Design Project | Mini Parking Garage</div>
+
+    <div id='content'>
+
+        <!-- Parking capacity and status -->
+        <div id='status-box'>
+            <h2>Garage Status</h2>
+            <div id='status'>Waiting for SmartPark...</div>
+
+            <p>
+                Total Capacity: <strong>6</strong>
+                | Available: <strong><span id='available'>Unknown</span></strong>
+                | Occupied: <strong><span id='occupied'>Unknown</span></strong>
+                | Unavailable: <strong><span id='blocked'>--</span></strong>
+            </p>
+        </div>
+
+        <!-- Live parking space availability -->
+        <div id='parkingdiv'>
+            <h2>Live Parking Availability</h2>
+
+            <div id='parkingLot'>
+                <div class='parkingRow'>
+                    <button type='button' class='parkingSpace unknown' id='space1'>
+                        Space 1
+                        <span id='spaceStatus1'>Not monitored</span>
+                    </button>
+
+                    <button type='button' class='parkingSpace unknown' id='space2'>
+                        Space 2
+                        <span id='spaceStatus2'>Not monitored</span>
+                    </button>
+
+                    <button type='button' class='parkingSpace unknown' id='space3'>
+                        Space 3
+                        <span id='spaceStatus3'>Not monitored</span>
+                    </button>
+
+                    <button type='button' class='parkingSpace unknown' id='space4'>
+                        Space 4
+                        <span id='spaceStatus4'>Not monitored</span>
+                    </button>
+
+                    <button type='button' class='parkingSpace unknown' id='space5'>
+                        Space 5
+                        <span id='spaceStatus5'>Not monitored</span>
+                    </button>
+
+                    <button type='button' class='parkingSpace unknown' id='space6'>
+                        Space 6
+                        <span id='spaceStatus6'>Not monitored</span>
+                    </button>
+                </div>
+            </div>
+
+            <p>
+                Green: Available |
+                Red: Occupied |
+                Grey: Unavailable |
+                Yellow: Unknown
+            </p>
+        </div>
+
+        <!-- Administrator controls -->
+        <div id='controldiv'>
+            <h2>Administrator Controls</h2>
+
+            <h3>Gate Control</h3>
+            <p>
+                <input type='button' id='gateOpen' value='Open Gate'/>
+                <input type='button' id='gateClose' value='Close Gate'/>
+            </p>
+
+            <p>
+                Gate Status:
+                <strong><span id='gateStatus'>Unknown</span></strong>
+            </p>
+
+            <h3>Parking Space Control</h3>
+            <p>
+                Selected Space:
+                <strong><span id='selectedSpace'>1</span></strong>
+            </p>
+
+            <p>
+                <input type='button' id='blockSpace' value='Mark Unavailable'/>
+                <input type='button' id='unblockSpace' value='Mark Available'/>
+            </p>
+        </div>
+
+        <!-- Parking duration for each space -->
+        <div id='durationdiv'>
+            <h2>Parking Duration</h2>
+
+            <p>Space 1: <span id='duration1'>--:--</span></p>
+            <p>Space 2: <span id='duration2'>--:--</span></p>
+            <p>Space 3: <span id='duration3'>--:--</span></p>
+            <p>Space 4: <span id='duration4'>--:--</span></p>
+            <p>Space 5: <span id='duration5'>--:--</span></p>
+            <p>Space 6: <span id='duration6'>--:--</span></p>
+        </div>
+
+        <!-- Recent garage events -->
+        <div id='eventsdiv'>
+            <h2>Recent Events</h2>
+            <div id='recentEvents'>No events yet.</div>
+        </div>
+
+        <!-- Server errors -->
+        <div id='error-box'>
+            <h2>Server Error</h2>
+            <p>Server error detected. Please resolve error before continuing.</p>
+            <div><code id='error-text'>No error yet... did you hide this div correctly via Javascript? :)</code></div>
+        </div>
+
+    </div>
+</form>
+
+    <script src='/socket.io/socket.io.js' type='text/javascript'></script>
+    <script src='http://code.jquery.com/jquery-1.11.1.min.js' type='text/javascript'></script>
+
+    <script src='javascripts/smartpark_ui.js' type='text/javascript'></script>
+</body>
+</html>
