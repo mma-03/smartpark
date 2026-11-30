@@ -69,8 +69,8 @@ int camera_init(const char *device_path, int width, int height) {
         return -1;
     }
 
-    if (fmt.fmt.pix.width != width || 
-        fmt.fmt.pix.height != height || 
+    if ((int)fmt.fmt.pix.width != width || 
+        (int)fmt.fmt.pix.height != height || 
         fmt.fmt.pix.pixelformat != V4L2_PIX_FMT_YUYV) {
         fprintf(stderr, "camera_init: wanted %dx%d, got %dx%d\n", 
             width, height, (int)fmt.fmt.pix.width, (int)fmt.fmt.pix.height);
