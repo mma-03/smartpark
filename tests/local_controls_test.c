@@ -1,4 +1,3 @@
-
 /*
 ENSC 351 - Design Project - SmartPark
 Author: Anushka Kulasekara
@@ -14,8 +13,8 @@ through the local controls application module.
 #include <stdio.h>
 #include <time.h>
 
-// the 0.2 ms polling interval needed by the AS2 rotary encoder
 #define POLL_DELAY_NS 200000L
+#define TEST_PARKING_SPACES 4
 
 // allow ctrl+c to stop the test
 static volatile sig_atomic_t running = 1;
@@ -30,7 +29,7 @@ int main(void){
     signal(SIGINT, stopProgram);
 
     // initialize the local controls and gate controller
-    if (LocalControls_init() < 0){
+    if (LocalControls_init(TEST_PARKING_SPACES) < 0){
         printf("local controls initialization failed\n");
         return 1;
     }
@@ -39,15 +38,31 @@ int main(void){
 
     struct timespec delay = {0, POLL_DELAY_NS};
 
+    // simulate the shared parking state
+    bool blockedSpaces[TEST_PARKING_SPACES] = {false};
+
     while (running){
 
         // simulate a clear gate area for standalone testing
-        LocalControls_update(true);
+        LocalControlsEvent event = LocalControls_update(true);
+
+        if (event.action == LOCAL_CONTROLS_TOGGLE_SPACE){
+
+            int i = event.spaceIndex;
+            blockedSpaces[i] = !blockedSpaces[i];
+
+            printf("space %d %s\n", i + 1,
+                   blockedSpaces[i] ? "blocked" : "unblocked");
+        }
+        else if (event.action == LOCAL_CONTROLS_CALIBRATE){
+
+            printf("test: calibration request received\n");
+        }
 
         nanosleep(&delay, NULL);
     }
 
-    // release gpio, spi and pwm resources
+    // release gpio, spi, pwm and audio resources
     LocalControls_cleanup();
 
     return 0;

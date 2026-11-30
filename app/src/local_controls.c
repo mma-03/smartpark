@@ -7,32 +7,56 @@ reads the joystick and rotary encoder to control the gate,
 select parking spaces, and manage local administrator controls.
 */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include "local_controls.h"
 #include "gate.h"
 #include "hal/joystick.h"
 #include "hal/rotary.h"
 #include <stdio.h>
+#include <stdint.h>
+#include <time.h>
 
 // rotary push button uses GPIO18 (gpiochip2 line 11)
 #define ROTARY_BUTTON_LINE 11
 
-// use four parking spaces for the initial test
-#define NUM_PARKING_SPACES 4
-
-// check joystick every 250 updates (about 50 ms at 0.2 ms per update)
-#define JOYSTICK_POLL_COUNT 250
+// read the joystick every 50 ms independently of the update rate
+#define JOYSTICK_POLL_MS 50
 
 // rotary direction values returned by the HAL
 #define ROTARY_CLOCKWISE 1
 #define ROTARY_COUNTERCLOCKWISE -1
 
-// local state used until the shared garage state is integrated
+// keep only the local selection and joystick timing state
 static int selectedSpace = 0;
-static int blockedSpaces[NUM_PARKING_SPACES] = {0};
-static int joystickCount = 0;
+static int spaceCount = 0;
+static int64_t lastJoystickPollMs = 0;
 static JoystickDirection previousJoystick = JOYSTICK_NONE;
 
-int LocalControls_init(void){
+// return the current monotonic time in milliseconds
+static int64_t getTimeMs(void){
+
+    struct timespec now;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0){
+        return -1;
+    }
+
+    return (int64_t)now.tv_sec * 1000
+           + now.tv_nsec / 1000000;
+}
+
+int LocalControls_init(int numSpaces){
+
+    // reject an invalid parking space count or repeated initialization
+    if (numSpaces <= 0 || spaceCount != 0){
+        return -1;
+    }
+
+    int64_t now = getTimeMs();
+    if (now < 0){
+        return -1;
+    }
 
     // initialize the gate controller and servo HAL
     if (Gate_init() < 0){
@@ -44,36 +68,39 @@ int LocalControls_init(void){
     Joystick_init();
     Rotary_init(ROTARY_BUTTON_LINE);
 
-    // initialize the local garage settings
+    // initialize the selection using the application parking count
     selectedSpace = 0;
-    joystickCount = 0;
+    spaceCount = numSpaces;
+    lastJoystickPollMs = now;
     previousJoystick = Joystick_getDirection();
 
-    for (int i = 0; i < NUM_PARKING_SPACES; i++){
-        blockedSpaces[i] = 0;
-    }
-
-    printf("SmartPark Local Controls Test\n");
+    printf("SmartPark local controls initialized\n");
     printf("automatic mode enabled\n");
     printf("selected parking space: 1\n");
 
     return 0;
 }
 
-void LocalControls_update(bool gateAreaClear){
+LocalControlsEvent LocalControls_update(bool gateAreaClear){
+
+    LocalControlsEvent event = {LOCAL_CONTROLS_NONE, -1};
+
+    if (spaceCount <= 0){
+        return event;
+    }
 
     // check rotary rotation on every update to avoid missing steps
     int rotation = Rotary_getDirection();
 
     if (rotation == ROTARY_CLOCKWISE){
         // move to the next parking space and wrap to the first
-        selectedSpace = (selectedSpace + 1) % NUM_PARKING_SPACES;
+        selectedSpace = (selectedSpace + 1) % spaceCount;
         printf("rotary CW: selected parking space %d\n", selectedSpace + 1);
     }
     else if (rotation == ROTARY_COUNTERCLOCKWISE){
         // move to the previous parking space and wrap to the last
-        selectedSpace = (selectedSpace + NUM_PARKING_SPACES - 1)
-                        % NUM_PARKING_SPACES;
+        selectedSpace = (selectedSpace + spaceCount - 1)
+                        % spaceCount;
         printf("rotary CCW: selected parking space %d\n", selectedSpace + 1);
     }
 
@@ -81,30 +108,30 @@ void LocalControls_update(bool gateAreaClear){
     int button = Rotary_getButtonEvent();
 
     if (button == ROTARY_BUTTON_SHORT){
-        // update the temporary administrative blocked state
-        blockedSpaces[selectedSpace] = !blockedSpaces[selectedSpace];
-        printf("rotary short press: space %d %s\n",
-               selectedSpace + 1,
-               blockedSpaces[selectedSpace] ? "blocked" : "unblocked");
+        // let the application toggle the shared blocked state
+        event.action = LOCAL_CONTROLS_TOGGLE_SPACE;
+        event.spaceIndex = selectedSpace;
+        printf("rotary short press: toggle space %d requested\n",
+               selectedSpace + 1);
     }
     else if (button == ROTARY_BUTTON_LONG){
-        // only request calibration; the vision module is not connected yet
+        // let the application validate and process calibration
+        event.action = LOCAL_CONTROLS_CALIBRATE;
         printf("rotary long press: camera calibration requested\n");
-        printf("confirm the garage is empty before calibration\n");
     }
 
-    // read joystick less often than the rotary encoder
-    joystickCount++;
-    if (joystickCount < JOYSTICK_POLL_COUNT){
-        return;
+    // read the joystick when the polling interval has elapsed
+    int64_t now = getTimeMs();
+    if (now < 0 || now - lastJoystickPollMs < JOYSTICK_POLL_MS){
+        return event;
     }
-    joystickCount = 0;
+    lastJoystickPollMs = now;
 
     JoystickDirection direction = Joystick_getDirection();
 
     // only process a joystick action when its direction changes
     if (direction == previousJoystick){
-        return;
+        return event;
     }
     previousJoystick = direction;
 
@@ -161,9 +188,16 @@ void LocalControls_update(bool gateAreaClear){
             printf("joystick DOWN: ignored in automatic mode\n");
         }
     }
+
+    // return the rotary request even when a joystick action was processed
+    return event;
 }
 
 void LocalControls_cleanup(void){
+
+    if (spaceCount <= 0){
+        return;
+    }
 
     // release the gate controller and servo resources
     Gate_cleanup();
@@ -171,4 +205,6 @@ void LocalControls_cleanup(void){
     // release the rotary encoder and joystick resources
     Rotary_cleanup();
     Joystick_cleanup();
+
+    spaceCount = 0;
 }
