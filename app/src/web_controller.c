@@ -14,15 +14,16 @@
 #include "gate.h"
 #include "local_controls.h"
 #include "hal/ir_sensor.h"
+#include "hal/buzzer.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <stdint.h>
 
-// Entrance: physical pin 8, gpiochip2 line 14.
+// Entrance: physical pin 11, gpiochip2 line 8
 #define ENTRANCE_CHIP "/dev/gpiochip2"
-#define ENTRANCE_LINE 14
+#define ENTRANCE_LINE 8
 
 // Exit: physical pin 13, gpiochip1 line 33.
 #define EXIT_CHIP "/dev/gpiochip1"
@@ -41,6 +42,7 @@ static bool s_localReady;
 static bool s_udpReady;
 static bool s_visionReady;
 static bool s_initialized;
+static bool s_buzzerReady;
 
 // Return the current monotonic time in milliseconds.
 static int64_t nowMs(void)
@@ -295,7 +297,7 @@ int WebController_init(const char *cameraDevice,
     s_exitReady = true;
 
     // Local controls also initialize the gate controller.
-    if (LocalControls_init() < 0) {
+    if (LocalControls_init(NUM_PARKING_SPACES) < 0) {
         goto fail;
     }
     s_localReady = true;
@@ -310,6 +312,13 @@ int WebController_init(const char *cameraDevice,
     else {
         fprintf(stderr,
                 "SmartPark: camera unavailable; occupancy unknown\n");
+    }
+     // Initialize the buzzer
+    if (Buzzer_init() == 0) {
+        s_buzzerReady = true;
+    }
+    else {
+        fprintf(stderr, "SmartPark: buzzer unavailable\n");
     }
 
     if (UdpServer_init() < 0) {
@@ -346,6 +355,11 @@ void WebController_update(void)
 
     // Read camera status and available capacity.
     int available = updateOccupancy();
+    
+    // Sound the buzzer when the parking lot becomes full
+    if (s_buzzerReady) {
+        Buzzer_update(available);
+    }
 
     // Automatic operation requires valid occupancy information.
     if (entryReadOk && available >= 0) {
@@ -367,6 +381,10 @@ void WebController_update(void)
 // Release all modules started by this controller.
 void WebController_cleanup(void)
 {
+    if (s_buzzerReady) {
+        Buzzer_cleanup();
+        s_buzzerReady = false;
+    }
     if (s_udpReady) {
         UdpServer_cleanup();
     }
