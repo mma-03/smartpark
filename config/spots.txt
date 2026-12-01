@@ -1,4 +1,8 @@
-# x y width height  (PLACEHOLDER: re-measure on the real lot)
-# measured from paper_view.png
-57 55 21 52
-112 59 24 50
+# x y width height  (measured on the real lot from lot.png, 176x144)
+# spot 0 = leftmost space in the camera image, spot 5 = rightmost
+9 88 20 44
+37 88 20 44
+64 88 20 44
+91 88 21 44
+118 88 21 44
+146 88 21 44

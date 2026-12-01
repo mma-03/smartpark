@@ -18,7 +18,7 @@ without blocking the main application.
 #include <errno.h>
 
 // usb audio device used for playback
-#define AUDIO_DEVICE "plughw:1,0"
+#define AUDIO_DEVICE "plughw:CARD=Device,DEV=0"
 
 // paths to the gate announcement files
 #define OPEN_SOUND "/mnt/remote/myApps/sounds/gate-open.wav"

@@ -336,6 +336,48 @@ fail:
     return -1;
 }
 
+// Handle a request from the rotary encoder (block/unblock a space, or calibrate).
+static void handleLocalEvent(const LocalControlsEvent *event)
+{
+    char message[64];
+
+    switch (event->action) {
+
+        case LOCAL_CONTROLS_TOGGLE_SPACE:
+            if (event->spaceIndex < 0 ||
+                event->spaceIndex >= NUM_PARKING_SPACES) {
+                break;
+            }
+
+            s_status.unavailable[event->spaceIndex] =
+                !s_status.unavailable[event->spaceIndex];
+
+            snprintf(message, sizeof(message),
+                     "Space %d %s (rotary)",
+                     event->spaceIndex + 1,
+                     s_status.unavailable[event->spaceIndex]
+                         ? "marked unavailable"
+                         : "marked available");
+            addEvent(message);
+            break;
+
+        case LOCAL_CONTROLS_CALIBRATE:
+            if (s_visionReady) {
+                vision_calibrate();
+                addEvent("Camera calibration requested (rotary)");
+            }
+            else {
+                addEvent("Calibration ignored: camera not running");
+            }
+            break;
+
+        case LOCAL_CONTROLS_NONE:
+        default:
+            break;
+    }
+}
+
+
 // Update all data and handle webpage requests.
 void WebController_update(void)
 {
@@ -351,7 +393,10 @@ void WebController_update(void)
         entryReadOk && !s_status.entryPresent;
 
     // Read joystick and rotary controls.
-    LocalControls_update(gateAreaClear);
+    // LocalControls_update(gateAreaClear);
+
+    LocalControlsEvent localEvent = LocalControls_update(gateAreaClear);
+    handleLocalEvent(&localEvent);
 
     // Read camera status and available capacity.
     int available = updateOccupancy();
