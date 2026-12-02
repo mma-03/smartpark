@@ -119,6 +119,7 @@ static void buildStatusReply(const SmartParkStatus *status,
 
     appendReply(reply, capacity, &used,
         "space_count=%d;"
+        "selected_space=%d;"//include rotary encoder selection in the webpage status
         "entry_count=%d;"
         "exit_count=%d;"
         "entry_present=%d;"
@@ -132,6 +133,7 @@ static void buildStatusReply(const SmartParkStatus *status,
         "mode=%s;"
         "gate_state=%s;",
         NUM_PARKING_SPACES,
+        status->selectedSpace,//Current parking space selected by the rotary encoder
         status->entryCount,
         status->exitCount,
         status->entryPresent ? 1 : 0,
