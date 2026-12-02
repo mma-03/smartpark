@@ -15,6 +15,7 @@
 #include "local_controls.h"
 #include "hal/ir_sensor.h"
 #include "hal/buzzer.h"
+#include "hal/led.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -43,6 +44,7 @@ static bool s_udpReady;
 static bool s_visionReady;
 static bool s_initialized;
 static bool s_buzzerReady;
+static bool s_ledReady;
 
 // Return the current monotonic time in milliseconds.
 static int64_t nowMs(void)
@@ -301,6 +303,8 @@ int WebController_init(const char *cameraDevice,
         goto fail;
     }
     s_localReady = true;
+    // Initialize the selected parking space for the webpage
+    s_status.selectedSpace = LocalControls_getSelectedSpace() + 1;
 
     // Start real webcam processing when available.
     if (cameraDevice != NULL &&
@@ -319,6 +323,13 @@ int WebController_init(const char *cameraDevice,
     }
     else {
         fprintf(stderr, "SmartPark: buzzer unavailable\n");
+    }
+    // Initialize the 6 parking spot leds
+    if (Led_init() == 0) {
+        s_ledReady = true;
+    }
+    else {
+        fprintf(stderr, "SmartPark: LEDs unavailable\n");
     }
 
     if (UdpServer_init() < 0) {
@@ -397,9 +408,20 @@ void WebController_update(void)
 
     LocalControlsEvent localEvent = LocalControls_update(gateAreaClear);
     handleLocalEvent(&localEvent);
+    // Update the webpage selection based on rotary movement
+    s_status.selectedSpace = LocalControls_getSelectedSpace() + 1;
 
     // Read camera status and available capacity.
     int available = updateOccupancy();
+
+    // turn on the red led when a parking space is occupied
+    //keep leds off when occupancy information is unknown
+    if (s_ledReady) {
+        for (int i = 0; i < NUM_PARKING_SPACES; i++) {
+            Led_set(i, s_status.occupancyValid &&
+                    s_status.occupied[i]);
+        }
+    }
     
     // Sound the buzzer when the parking lot becomes full
     if (s_buzzerReady) {
@@ -426,6 +448,11 @@ void WebController_update(void)
 // Release all modules started by this controller.
 void WebController_cleanup(void)
 {
+    
+    if (s_ledReady) {
+        Led_cleanup();
+        s_ledReady = false;
+    }
     if (s_buzzerReady) {
         Buzzer_cleanup();
         s_buzzerReady = false;
