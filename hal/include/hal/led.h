@@ -1,3 +1,8 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ */
+
 #ifndef LED_H
 #define LED_H
 

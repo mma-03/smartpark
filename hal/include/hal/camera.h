@@ -1,3 +1,12 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ * 
+ * USB webcam capture using Linux V4L2 API
+ * Opens the camera, streams 176x144 YUYV frames, and returns them as grayscale
+ * 
+ */
+
 #ifndef CAMERA_H
 #define CAMERA_H
 

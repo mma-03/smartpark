@@ -1,4 +1,10 @@
 // vision.h
+
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ */
+
 // vision_init("/dev/video3", "spots.txt") once at startup
 // vision_get_spots(status, OCCUPANCY_MAX_SPOTS) about every 1s,
 // returns the spot count, and each status[i] has .occupied and .changed_ms
@@ -13,7 +19,7 @@
 //    Format: one spot per line, "x y width height" in pixels (176x144 image)
 // 3. Measuring spots: save a snapshot (vision_save_snapshot), open it in GIMP, read each spot's top-left corner + size.
 //    Remeasure if camera the camera moves.
-// 4. Start the program with the lot EMPTY: first frame becomes the empty lot reference
+// 4. Start the program with the lot EMPTY: first frame becomes the empty lot reference.
 
 #ifndef VISION_H
 #define VISION_H

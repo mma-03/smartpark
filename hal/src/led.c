@@ -1,3 +1,8 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ */
+
 #include "hal/led.h"
 #include <gpiod.h>
 #include <stdio.h>

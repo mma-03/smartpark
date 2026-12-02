@@ -1,3 +1,12 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ * 
+ * Grayscale image type shared by all vision modules
+ * Defines frame size (176x144) and the Frame struct
+ * 
+ */
+
 #ifndef FRAME_H
 #define FRAME_H
 

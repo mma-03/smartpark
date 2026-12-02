@@ -1,3 +1,8 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ */
+
 #include "occupancy.h"
 #include <stdio.h>
 #include <string.h>
