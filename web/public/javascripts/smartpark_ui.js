@@ -13,6 +13,8 @@ var socket = io.connect();
 
 var totalSpaces = 6;
 var selectedSpace = 1;
+// Store the last parking space selected by the rotary encoder
+var lastRotarySelection = null;
 
 var statusPending = false;
 var statusTimeout = null;
@@ -31,7 +33,32 @@ $(document).ready(function() {
 
     requestStatus();
 });
+// Update the webpage selection when the rotary encoder moves
+function updateRotarySelection(status) {
 
+    var rotarySpace = getNumber(status.selected_space, 0);
+
+    // Ignore invalid parking space numbers
+    if (!Number.isInteger(rotarySpace) ||
+        rotarySpace < 1 ||
+        rotarySpace > totalSpaces) {
+        return;
+    }
+
+    // Only update the selection when the rotary value changes
+    if (rotarySpace !== lastRotarySelection) {
+
+        lastRotarySelection = rotarySpace;
+        selectedSpace = rotarySpace;
+
+        // Update the displayed selected parking space
+        $('#selectedSpace').text(selectedSpace);
+
+        // Remove the old highlight and highlight the new space
+        $('.parkingSpace').removeClass('selected');
+        $('#space' + selectedSpace).addClass('selected');
+    }
+}
 
 // Set up all six clickable parking spaces.
 function setupParkingSpaces() {
@@ -306,6 +333,9 @@ function updateRecentEvents(status) {
 function updateDashboard(status) {
     // Total garage capacity.
     $('#totalCapacity').text(totalSpaces);
+
+    // Synchronize the webpage selection with the rotary encoder
+    updateRotarySelection(status);
 
     updateParkingSpaces(status);
     updateGateStatus(status);
