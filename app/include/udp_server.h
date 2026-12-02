@@ -22,6 +22,8 @@
 typedef struct {
     int entryCount;
     int exitCount;
+    // Parking space currently selected by the rotary encoder
+    int selectedSpace;
 
     bool entryPresent;
     bool exitPresent;
