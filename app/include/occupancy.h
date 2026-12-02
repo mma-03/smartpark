@@ -1,3 +1,13 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ * 
+ * Parking spot occupancy detection (no hardware)
+ * Compares each spot to an empty lot reference image and reports whether it is occupied
+ * and when it last changed.
+ * 
+ */
+
 #ifndef OCCUPANCY_H
 #define OCCUPANCY_H
 

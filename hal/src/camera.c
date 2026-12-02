@@ -1,3 +1,8 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ */
+
 #include "hal/camera.h"
 #include <stdio.h>
 #include <fcntl.h>

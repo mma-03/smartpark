@@ -1,3 +1,12 @@
+/*
+ * ENSC 351 - SmartPark
+ * Author: Muhammad Maaz Anwar
+ * 
+ * Reads and writes grayscale images as binary PGM files
+ * used for camera snapshots and for testing detection
+ * 
+ */
+
 #ifndef PGM_H
 #define PGM_H
 
