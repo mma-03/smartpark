@@ -33,4 +33,7 @@ LocalControlsEvent LocalControls_update(bool gateAreaClear);
 // release joystick, rotary encoder and gate resources
 void LocalControls_cleanup(void);
 
+// Get the current selected parking space index
+int LocalControls_getSelectedSpace(void);
+
 #endif
