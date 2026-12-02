@@ -33,6 +33,14 @@ static int spaceCount = 0;
 static int64_t lastJoystickPollMs = 0;
 static JoystickDirection previousJoystick = JOYSTICK_NONE;
 
+//******************************************************************** */
+// Return the current parking space selected by the rotary encoder
+int LocalControls_getSelectedSpace(void)
+{
+    return selectedSpace;
+}
+//******************************************************************** */
+
 // return the current monotonic time in milliseconds
 static int64_t getTimeMs(void){
 
